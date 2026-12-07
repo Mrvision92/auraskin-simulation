@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation laser · AuraSkin</title>
+<meta name="description" content="Calcule ce que l'épilation laser peut rapporter à ton institut : prix de ta séance, demandes refusées, séances par cliente et leasing. Simulation AuraSkin, résultat en direct.">
+<meta property="og:title" content="Ta simulation laser · AuraSkin">
+<meta property="og:description" content="Ce que le laser peut rapporter à ton institut, calculé avec tes chiffres.">
+<meta name="theme-color" content="#f4efe8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* AuraSkin : fond crème et blanc, encre #14110d, or #9c7a42, gris chauds ; Inter serré comme le site et la brochure Spectra */
+:root{color-scheme:light;--ink:#14110d;--grey:#6a655d;--grey2:#9a948b;--line:#eceae5;--gold:#9c7a42;--cream:#f4efe8;--paper:#faf8f5;--white:#fff;--soft:#e6ddcf}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:700;letter-spacing:-.035em;line-height:1.04;margin:0;text-wrap:balance}
+h1 span,h2 span{color:var(--grey2)}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+.label{color:var(--gold);font-size:14px;font-weight:500;margin:0 0 10px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap}
+.btn svg{width:14px;height:14px}
+.btn:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:4;background:rgba(250,248,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;height:58px;gap:12px}
+.logo{font-weight:600;font-size:20px;letter-spacing:-.02em;text-decoration:none}
+.bar .mini{font-size:14px;color:var(--grey);white-space:nowrap}
+.bar .mini b{color:var(--ink);font-weight:600}
+</style>
+<header class="bar"><div class="wrap">
+  <a class="logo" href="https://auraskin.be" target="_blank" rel="noopener">AuraSkin</a>
+  <span class="mini" id="mini">Simulation laser</span>
+</div></header>
+
+<style>
+.hero{background:var(--cream);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px;padding-top:clamp(28px,5vw,56px)}
+.hero h1{font-size:clamp(34px,5.2vw,56px);max-width:17ch}
+.hero .lead{color:var(--grey);margin:14px 0 0;max-width:46ch}
+.hero .txt{padding-bottom:clamp(28px,4vw,48px)}
+.hero img{display:block;height:clamp(150px,30vw,340px);width:auto;margin-bottom:-6px}
+@media(max-width:560px){.hero img{height:150px}.hero .wrap{gap:8px}}
+</style>
+<section class="hero"><div class="wrap">
+  <div class="txt">
+    <p class="label">Simulateur de rentabilité</p>
+    <h1>Ce que le laser peut rapporter à ton institut. <span>Calculé avec tes chiffres.</span></h1>
+    <p class="lead">Règle les curseurs : le calcul se met à jour en direct, mois par mois.</p>
+  </div>
+  <img src="assets/spectra.webp" width="374" height="900" alt="Spectra, la machine laser AuraSkin">
+</div></section>
+
+<style>
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:-24px;position:relative;background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ctl{padding:clamp(20px,3vw,32px)}
+.row{padding:14px 0;border-bottom:1px solid var(--line)}
+.row:first-child{padding-top:0}
+.row:last-child{border-bottom:0;padding-bottom:0}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;color:var(--grey)}
+.row output{font-size:20px;font-weight:600;color:var(--ink);white-space:nowrap}
+.row output small{font-size:13px;color:var(--grey2);font-weight:500;margin-left:2px}
+.hint{font-size:13px;color:var(--grey2);margin:4px 0 0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:2px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--gold) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--gold)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#fff;border:2px solid var(--gold);box-shadow:0 1px 4px rgba(20,17,13,.15)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--gold)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.seg button{min-height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.res{background:linear-gradient(160deg,#faf7f2,#f1ebe1);border-left:1px solid var(--line);padding:clamp(20px,3vw,32px);display:flex;flex-direction:column}
+.res .k{font-size:14px;color:var(--grey);margin:0}
+.num{font-size:clamp(46px,6.4vw,64px);font-weight:700;letter-spacing:-.045em;line-height:1;margin:10px 0 0;white-space:nowrap}
+.num small{font-size:16px;font-weight:500;color:var(--grey);letter-spacing:0;margin-left:6px}
+.meter{height:4px;background:var(--line);border-radius:4px;margin:18px 0 8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--gold);width:5%}
+.res .s{font-size:14px;color:var(--grey);margin:0}
+.res .s b{color:var(--ink);font-weight:600;white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.f b{display:block;font-size:clamp(24px,2.8vw,30px);font-weight:700;letter-spacing:-.04em;line-height:1.05;white-space:nowrap}
+.f b small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--grey);margin-left:3px}
+.f span{font-size:13px;color:var(--grey)}
+.res .act{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.res .wa{font-size:14px;color:var(--grey);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.tool{grid-template-columns:minmax(0,1fr);margin-top:16px}.res{border-left:0;border-top:1px solid var(--line);order:-1}.res .act{align-items:stretch}.btn{justify-content:center}}
+</style>
+<main class="wrap">
+  <section class="tool" aria-label="Simulateur">
+    <div class="ctl">
+      <div class="row">
+        <div class="top"><label for="prix">Prix d'une séance</label><output id="o-prix">80 €</output></div>
+        <input type="range" id="prix" min="30" max="250" step="5" value="80">
+      </div>
+      <div class="row">
+        <div class="top"><label for="demandes">Demandes de laser que tu refuses<br>par semaine</label><output id="o-dem">3</output></div>
+        <input type="range" id="demandes" min="0" max="15" step="1" value="3">
+      </div>
+      <div class="row">
+        <div class="top"><span id="seg-l">Séances par cliente</span></div>
+        <div class="seg" role="group" aria-labelledby="seg-l">
+          <button type="button" data-s="6" aria-pressed="false">6</button>
+          <button type="button" data-s="7" aria-pressed="false">7</button>
+          <button type="button" data-s="8" aria-pressed="true">8</button>
+        </div>
+        <p class="hint">Un protocole complet compte en général 6 à 8 séances, espacées d'environ 6 semaines.</p>
+      </div>
+      <div class="row">
+        <div class="top"><label for="leasing">Ton leasing</label><output id="o-lea">400 €<small>/mois</small></output></div>
+        <input type="range" id="leasing" min="0" max="1000" step="10" value="400">
+        <p class="hint">En moyenne, une machine revient à environ 400 € par mois en leasing.</p>
+      </div>
+    </div>
+    <div class="res" id="result" aria-live="polite">
+      <p class="k">Ton chiffre laser à plein régime</p>
+      <p class="num"><span id="r-month">7 680 €</span><small>/mois</small></p>
+      <div class="meter" aria-hidden="true"><i id="r-meter"></i></div>
+      <p class="s" id="r-share">Ton leasing en représente 5 %.</p>
+      <p class="s" id="r-year" style="margin-top:6px">Soit <b>51 840 €</b> sur les 12 premiers mois · <b>96 séances</b>/mois</p>
+      <div class="figs">
+        <div class="f"><b id="f-cli">12<small>/mois</small></b><span>nouvelles clientes</span></div>
+        <div class="f"><b id="f-ses">96<small>/mois</small></b><span>séances à plein régime</span></div>
+        <div class="f"><b id="f-cov">5<small>séances</small></b><span>par mois paient ton leasing</span></div>
+        <div class="f"><b id="f-full">11<small>e mois</small></b><span>plein régime atteint</span></div>
+      </div>
+      <div class="act">
+        <a class="btn" href="https://auraskin.be/reserver" target="_blank" rel="noopener">Réserver une démonstration <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="wa" id="wa" href="https://wa.me/32477303047" target="_blank" rel="noopener">ou en parler sur WhatsApp</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<style>
+.chart{padding-top:clamp(32px,5vw,56px)}
+.chart h2{font-size:clamp(26px,3.4vw,36px);max-width:26ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--grey);margin:16px 0 6px}
+.li{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.sw{width:12px;height:12px;border-radius:3px;background:var(--gold)}
+.sw.lo{background:var(--soft)}
+.sw.da{width:18px;height:0;border-top:2px dashed var(--ink);border-radius:0;background:none}
+.fig{position:relative;height:300px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12px Inter,system-ui,sans-serif;fill:var(--grey)}
+.fig .v{fill:var(--ink);font-weight:600}
+.loss{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.loss p{margin:0}
+.loss .t{font-size:clamp(18px,2.2vw,21px);font-weight:600;letter-spacing:-.015em;line-height:1.35}
+</style>
+<section class="wrap chart">
+  <h2 id="c-h">Dès le premier mois, tes séances couvrent ton leasing. <span>Puis le chiffre monte jusqu'au plein régime.</span></h2>
+  <div class="legend"><span class="li"><span class="sw"></span>chiffre laser du mois</span><span class="li"><span class="sw lo"></span>sous le leasing</span><span class="li"><span class="sw da"></span><span id="lg-lea">ton leasing : 400 €</span></span></div>
+  <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Chiffre laser par mois sur 12 mois, comparé au leasing"></svg></div>
+  <div class="loss">
+    <p class="label">Ce que tu perds aujourd'hui</p>
+    <p class="t" id="r-loss">Chaque mois où tu dis non, 12 clientes commencent leurs 8 séances ailleurs : jusqu'à 7 680 € qui partent chez l'institut d'en face.</p>
+  </div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px);padding-top:clamp(32px,5vw,56px)}
+.how h3{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
+.how ul{margin:0;padding-left:1.1em;color:var(--grey);font-size:15px}
+.how li{margin:5px 0}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap how">
+  <div>
+    <h3>Comment on calcule</h3>
+    <ul>
+      <li>Nouvelles clientes par mois : demandes par semaine × 4.</li>
+      <li>À plein régime : clientes par mois × séances par cliente × prix d'une séance.</li>
+      <li>Chaque cliente revient environ toutes les 6 semaines : le chiffre monte mois après mois, jusqu'à ce que les premières clientes fassent leurs dernières séances.</li>
+      <li>Séances qui paient le leasing : leasing ÷ prix d'une séance, arrondi au-dessus.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Ce que ce calcul ne dit pas</h3>
+    <ul>
+      <li>Tes charges : ton temps, l'électricité, les consommables.</li>
+      <li>Ton agenda : le calcul suppose que les séances sont réservées.</li>
+      <li>La saison : on évite le soleil autour des séances, beaucoup de cures démarrent en automne et en hiver.</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.end{margin-top:clamp(32px,5vw,56px)}
+.card{background:var(--ink);color:#fff;border-radius:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;padding:clamp(22px,3.5vw,40px);overflow:hidden}
+.card h2{font-size:clamp(24px,3vw,32px)}
+.card h2 span{color:#9a948b}
+.card .chk{display:flex;flex-wrap:wrap;gap:6px 16px;margin:16px 0 22px;padding:0;list-style:none;font-size:14px;color:#d8d3cb}
+.card .chk li::before{content:"✓";color:#c9a978;margin-right:6px}
+.card .btn{background:#fff;color:var(--ink)}
+.card .contact{font-size:14px;color:#b9b2a7;margin:16px 0 0;line-height:1.7}
+.card .contact a{color:#fff;text-decoration:none;white-space:nowrap}
+.card img{height:230px;width:auto;display:block;margin:-10px 0 -50px}
+@media(max-width:620px){.card{grid-template-columns:minmax(0,1fr)}.card img{display:none}.card .btn{width:100%;justify-content:center}}
+.foot{color:var(--grey2);font-size:13px;padding:24px 0 40px;line-height:1.6}
+</style>
+<section class="wrap end">
+  <div class="card">
+    <div>
+      <h2>Spectra. <span>Ingénierie allemande, CE médical MDR.</span></h2>
+      <ul class="chk"><li>Installation incluse</li><li>Formation complète</li><li>Conseillère dédiée</li><li>SAV 6/7</li></ul>
+      <a class="btn" href="https://auraskin.be/reserver" target="_blank" rel="noopener">Réserver une démonstration <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <p class="contact"><a href="https://wa.me/32477303047">+32 477 30 30 47</a> · <a href="mailto:info@auraskin.be">info@auraskin.be</a> · <a href="https://auraskin.be" target="_blank" rel="noopener">auraskin.be</a></p>
+    </div>
+    <img src="assets/spectra.webp" width="374" height="900" alt="" loading="lazy">
+  </div>
+  <p class="foot">Simulation indicative, pas une garantie de revenus. Les résultats dépendent de ton activité, de ta clientèle et de ta stratégie. Leasing sous réserve d'acceptation du dossier par l'organisme financeur.</p>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const nb=v=>Math.round(v).toLocaleString('fr-BE').replace(/[  ]/g,' ');
+const eur=v=>nb(v)+' €';
+const DEF={prix:80,dem:3,s:8,lea:400};
+const st={...DEF};
+const SP=6,WK=4,MO=12;
+function model(){
+  const cli=st.dem*WK, plateau=cli*st.s*st.prix, months=[];
+  for(let m=0;m<MO;m++){let n=0;for(let w=m*WK;w<(m+1)*WK;w++)n+=st.dem*Math.min(st.s,Math.floor(w/SP)+1);months.push(n*st.prix)}
+  const full=Math.floor(SP*(st.s-1)/WK)+1, cover=st.lea>0?Math.ceil(st.lea/st.prix):0;
+  const first=st.lea>0?months.findIndex(v=>v>=st.lea):-1;
+  return {cli,plateau,months,full,cover,first,year:months.reduce((a,b)=>a+b,0)};
+}
+const fig=$('fig'),svg=$('svg');
+function draw(){
+  const r=model(),W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+  const narrow=W<520,ml=4,mr=4,mt=26,mb=26,iw=W-ml-mr,ih=H-mt-mb,bw=iw/MO,gap=Math.max(4,bw*.28);
+  const max=Math.max(r.plateau,st.lea,1)*1.1,y=v=>mt+ih-(v/max)*ih;let o='';
+  r.months.forEach((v,i)=>{const x=ml+i*bw+gap/2,w=bw-gap,ok=st.lea===0||v>=st.lea;
+    o+=`<rect x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,mt+ih-y(v)).toFixed(1)}" rx="3" fill="${ok?'var(--gold)':'var(--soft)'}"/>`;
+    if(!narrow||i%2===0||i===MO-1)o+=`<text x="${(x+w/2).toFixed(1)}" y="${H-6}" text-anchor="middle">${narrow?i+1:'mois '+(i+1)}</text>`;});
+  if(r.plateau>0){const v=r.months[MO-1],x=ml+(MO-1)*bw+gap/2+(bw-gap);o+=`<text class="v" x="${x.toFixed(1)}" y="${(y(v)-8).toFixed(1)}" text-anchor="end">${eur(v)}</text>`}
+  if(st.lea>0){const ly=y(st.lea).toFixed(1);o+=`<line x1="${ml}" x2="${W-mr}" y1="${ly}" y2="${ly}" stroke="#14110d" stroke-width="1.5" stroke-dasharray="5 5"/>`}
+  if(st.dem===0)o+=`<text x="${W/2}" y="${mt+ih/2}" text-anchor="middle">Mets au moins une demande par semaine</text>`;
+  svg.innerHTML=o;
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+function render(){
+  const r=model();
+  $('o-prix').textContent=eur(st.prix);
+  $('o-dem').textContent=st.dem;
+  $('o-lea').innerHTML=st.lea>0?`${eur(st.lea)}<small>/mois</small>`:'aucun';
+  for(const id of ['prix','demandes','leasing']){const el=$(id);el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%')}
+  for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',String(+b.dataset.s===st.s));
+  $('r-month').textContent=eur(r.plateau);
+  const share=r.plateau>0&&st.lea>0?Math.max(1,Math.round(st.lea/r.plateau*100)):0;
+  $('r-meter').style.width=Math.min(100,share)+'%';
+  $('r-share').textContent=st.lea===0?'Aucun leasing indiqué.':(r.plateau>0?`Ton leasing en représente ${share} %.`:'');
+  $('r-year').innerHTML=`Soit <b>${eur(r.year)}</b> sur les 12 premiers mois · <b>${nb(r.cli*st.s)} séances</b>/mois`;
+  $('f-cli').innerHTML=`${r.cli}<small>/mois</small>`;
+  $('f-ses').innerHTML=`${nb(r.cli*st.s)}<small>/mois</small>`;
+  $('f-cov').innerHTML=st.lea>0?`${r.cover}<small>séance${r.cover>1?'s':''}</small>`:'—';
+  $('f-full').innerHTML=`${r.full}<small>e mois</small>`;
+  $('lg-lea').textContent=st.lea>0?`ton leasing : ${eur(st.lea)}`:'pas de leasing indiqué';
+  let h='Mois par mois, ton chiffre laser monte. <span>Jusqu’au plein régime.</span>';
+  if(st.lea>0&&st.dem>0){h=r.first===0?'Dès le premier mois, tes séances couvrent ton leasing. <span>Puis le chiffre monte jusqu’au plein régime.</span>':(r.first>0?`Ton leasing est couvert à partir du ${r.first+1}<sup>e</sup> mois. <span>Puis le chiffre continue de monter.</span>`:'Avec ces chiffres, le leasing n’est pas encore couvert sur 12 mois. <span>Essaie avec plus de demandes.</span>')}
+  $('c-h').innerHTML=h;
+  $('r-loss').textContent=st.dem>0?`Chaque mois où tu dis non, ${r.cli} clientes commencent leurs ${st.s} séances ailleurs : jusqu'à ${eur(r.plateau)} qui partent chez l'institut d'en face.`:'Chaque demande refusée, c’est une cliente qui commence ses séances ailleurs.';
+  $('mini').innerHTML=`<b>${eur(r.plateau)}</b>/mois`;
+  const msg=`Bonjour AuraSkin, j'ai fait la simulation : jusqu'à ${eur(r.plateau)} par mois avec mes chiffres (${eur(st.prix)} la séance, ${st.dem} demandes refusées par semaine). J'aimerais en parler.`;
+  $('wa').href='https://wa.me/32477303047?text='+encodeURIComponent(msg);
+  draw();
+}
+$('prix').addEventListener('input',e=>{st.prix=+e.target.value;render()});
+$('demandes').addEventListener('input',e=>{st.dem=+e.target.value;render()});
+$('leasing').addEventListener('input',e=>{st.lea=+e.target.value;render()});
+for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{st.s=+b.dataset.s;render()});
+render();
+}
+</script>
+</body>
+</html>
